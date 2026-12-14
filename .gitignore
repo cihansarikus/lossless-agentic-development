@@ -1,0 +1,18 @@
+# Only what publishing the site needs belongs in the repository: the site and its workflow.
+# Everything else in this folder (tools, backups, notes, drafts, review files, source images) stays local.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/site/
+
+# Build output and caches
+site/_site/
+site/.jekyll-cache/
+site/.jekyll-metadata
+site/_config.pages.yml
+site/README.md
+site/.bundle/
+site/vendor/
+.DS_Store
+__pycache__/

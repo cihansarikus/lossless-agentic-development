@@ -1,0 +1,63 @@
+# Builds the article site (site/) with Jekyll 4 and publishes it to GitHub Pages on every push to main.
+# Based on GitHub's starter workflow (actions/starter-workflows, pages/jekyll.yml).
+# One-time setup on GitHub: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# The address (https://<user>.github.io/<repo>) comes from configure-pages at build time; no repo name is written here.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running one is allowed to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@4a9ddd6f338a97768b8006bf671dfbad383215f4
+        with:
+          ruby-version: '3.3'
+          working-directory: site
+          bundler-cache: true   # bundle install from Gemfile.lock, cached between runs
+          cache-version: 0
+      - name: Set up Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Build with Jekyll
+        # url and baseurl are the site's address on GitHub Pages: canonical links, sitemap and asset paths use them
+        run: |
+          printf 'url: "%s"\n' "${{ steps.pages.outputs.origin }}" > _config.pages.yml
+          bundle exec jekyll build --config _config.yml,_config.pages.yml --baseurl "${{ steps.pages.outputs.base_path }}"
+        env:
+          JEKYLL_ENV: production
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # read by jekyll-github-metadata (a dependency of the theme)
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

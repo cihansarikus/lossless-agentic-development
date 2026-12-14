@@ -1,0 +1,54 @@
+{%- comment -%}
+Part navigation (left rail). Built from the rendered article HTML (include.html) at build time.
+Stops: Introduction (H2s before Part 1) · Part 1–6 (each with its H3s) · Closing (H2s after Part 6).
+Part headings follow "Part N · Name: Subtitle" (Turkish: "Kısım N · Ad: Alt başlık"); the rail shows number and name.
+Section numbers (4.1, 4.2…) match the ones the layout puts above the section headings.
+article.js marks the current stop and section; without JavaScript the list is a plain, fully expanded link list.
+Usage: {% include part-nav.html html=content is_tr=is_tr %}
+{%- endcomment -%}
+{%- assign nav_h2_chunks = include.html | split: '<h2 id="' -%}
+{%- assign nav_intro = "" -%}{%- assign nav_closing = "" -%}{%- assign nav_parts = "" -%}
+{%- assign nav_part_count = 0 -%}{%- assign nav_intro_first = "" -%}{%- assign nav_closing_first = "" -%}
+{%- for chunk in nav_h2_chunks offset:1 -%}
+  {%- assign head = chunk | split: '</h2>' | first -%}
+  {%- assign head_id = head | split: '">' | first -%}
+  {%- assign head_text = head | split: '">' | last | strip_html | strip -%}
+  {%- assign head_prefix = head_text | slice: 0, 6 -%}
+  {%- if head_prefix == "Kısım " or head_prefix == "Part 1" or head_prefix == "Part 2" or head_prefix == "Part 3" or head_prefix == "Part 4" or head_prefix == "Part 5" or head_prefix == "Part 6" -%}
+    {%- assign nav_part_count = nav_part_count | plus: 1 -%}
+    {%- assign part_bits = head_text | split: ' · ' -%}
+    {%- assign part_name = part_bits[1] | split: ':' | first -%}
+    {%- assign part_number = part_bits[0] | split: ' ' | last -%}
+    {%- capture part_sections -%}
+      {%- assign h3_chunks = chunk | split: '<h3 id="' -%}
+      {%- for h3_chunk in h3_chunks offset:1 -%}
+        {%- assign h3 = h3_chunk | split: '</h3>' | first -%}
+        {%- assign h3_text = h3 | split: '">' | last | strip_html | strip -%}
+        {%- capture h3_title -%}{% include section-title.html text=h3_text %}{%- endcapture -%}
+        <li><a href="#{{ h3 | split: '">' | first }}"><span class="part-nav__section-number">{{ part_number }}.{{ forloop.index }}</span>{{ h3_title }}</a></li>
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- capture part_item -%}
+      <li class="part-nav__item"><a class="part-nav__link" href="#{{ head_id }}"><span class="part-nav__dot" aria-hidden="true"></span><span class="part-nav__label"><span class="part-nav__number">{{ part_bits[0] }}</span>{{ part_name }}</span></a>{% if part_sections != "" %}<ol class="part-nav__sections">{{ part_sections }}</ol>{% endif %}</li>
+    {%- endcapture -%}
+    {%- assign nav_parts = nav_parts | append: part_item -%}
+  {%- else -%}
+    {%- capture section_item -%}<li><a href="#{{ head_id }}">{{ head_text }}</a></li>{%- endcapture -%}
+    {%- if nav_part_count == 0 -%}
+      {%- if nav_intro_first == "" -%}{%- assign nav_intro_first = head_id -%}{%- endif -%}
+      {%- assign nav_intro = nav_intro | append: section_item -%}
+    {%- else -%}
+      {%- if nav_closing_first == "" -%}{%- assign nav_closing_first = head_id -%}{%- endif -%}
+      {%- assign nav_closing = nav_closing | append: section_item -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+<ol class="part-nav__list">
+  {%- if nav_intro != "" -%}
+  <li class="part-nav__item part-nav__item--aux"><a class="part-nav__link" href="#{{ nav_intro_first }}"><span class="part-nav__dot" aria-hidden="true"></span><span class="part-nav__label">{% if include.is_tr %}Giriş{% else %}Introduction{% endif %}</span></a><ol class="part-nav__sections">{{ nav_intro }}</ol></li>
+  {%- endif -%}
+  {{ nav_parts }}
+  {%- if nav_closing != "" -%}
+  <li class="part-nav__item part-nav__item--aux"><a class="part-nav__link" href="#{{ nav_closing_first }}"><span class="part-nav__dot" aria-hidden="true"></span><span class="part-nav__label">{% if include.is_tr %}Kapanış{% else %}Closing{% endif %}</span></a><ol class="part-nav__sections">{{ nav_closing }}</ol></li>
+  {%- endif -%}
+</ol>

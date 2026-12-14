@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+{%- comment -%}
+Local copy of the jekyll-theme-primer 0.6.0 default layout. Differences from the theme:
+1. <html lang> comes from the page (the Turkish page is "tr"); site.lang is only the fallback.
+2. <title> is the page title alone, without the site-name suffix ({% seo title=false %}); the short SEO title is front matter `title`.
+3. The block that printed the site name as a second H1 is removed; every page has a single H1, the article title.
+4. Reading layout (left part rail, single text column, wide figures):
+   - Left: part navigation (Introduction · Part 1–6 · Closing); the current part expands its sections (_includes/part-nav.html, article.js).
+   - Centre: the text column; the right side stays empty so figures, tables and code can widen into it.
+   - Right after the opening: a book-style table of contents (_includes/contents.html). It replaces the article's own
+     short "jump to each part" list, which is removed here.
+   - Part headings follow the part navigation's style: small-caps "Part 4" label, the name in large serif, subtitle below.
+   - Sections inside a part (H3) are numbered 4.1, 4.2…; the number sits before the heading in its own column, so a
+     wrapped heading continues under the title (same as the part navigation). A leading "N. " in the
+     heading text is dropped so it is not numbered twice. Heading text stays complete for SEO and screen readers.
+   - Body text in Source Serif 4 (self-hosted), headings in the system sans. Styles: assets/css/style.scss.
+   - Decorative pen-and-ink illustrations (_data/illustrations.yml, _includes/illustration.html): a cover after the opening,
+     one image under each part heading, and a few inside sections (after a paragraph, never right under a heading). Site only.
+   - Theme follows the OS; the switch next to the byline (article.js) can pin Light or Dark. The small inline script in
+     <head> applies a stored choice before the first paint, so the page never flashes the wrong theme.
+   - Works fully without JavaScript.
+The Markdown source is never modified; all transformations below run at build time.
+Compare this file by hand when the theme is updated.
+{%- endcomment -%}
+{%- assign is_tr = false -%}{%- if page.lang == "tr" -%}{%- assign is_tr = true -%}{%- endif -%}
+{%- comment -%} Mark the two callout types ("From experience", "Apply it in your own project") so CSS can style them {%- endcomment -%}
+{%- assign html = content | replace: '<p><strong>Deneyimden.</strong>', '<p class="callout-experience"><strong>Deneyimden.</strong>' -%}
+{%- assign html = html | replace: '<p><strong>From experience.</strong>', '<p class="callout-experience"><strong>From experience.</strong>' -%}
+{%- assign html = html | replace: '<p><strong>Kendi projenizde uygulayın.</strong>', '<p class="callout-practice"><strong>Kendi projenizde uygulayın.</strong>' -%}
+{%- assign html = html | replace: '<p><strong>Apply it in your own project.</strong>', '<p class="callout-practice"><strong>Apply it in your own project.</strong>' -%}
+{%- comment -%} The method name at the start of the H1 becomes a small eyebrow; the H1 text stays the same, the colon is visually hidden {%- endcomment -%}
+{%- assign html = html | replace: '>Lossless Agentic Development (LAD): ', '><span class="article__eyebrow" lang="en">Lossless Agentic Development (LAD)<span class="visually-hidden">: </span></span>' -%}
+{%- comment -%} Tables: a focusable region that scrolls horizontally on narrow screens (WCAG 1.4.10) {%- endcomment -%}
+{%- capture table_open -%}<div class="table-wrap" role="region" tabindex="0" aria-label="{% if is_tr %}Tablo{% else %}Table{% endif %}"><table>{%- endcapture -%}
+{%- assign html = html | replace: '<table>', table_open | replace: '</table>', '</table></div>' -%}
+{%- comment -%} Diagram sizes on the <img> (from _data/diagram_sizes.yml), so their space is kept before they load {%- endcomment -%}
+{%- for diagram in site.data.diagram_sizes -%}
+  {%- capture diagram_src -%}diagrams/{{ diagram.file }}"{%- endcapture -%}
+  {%- capture diagram_sized -%}diagrams/{{ diagram.file }}" width="{{ diagram.width }}" height="{{ diagram.height }}"{%- endcapture -%}
+  {%- assign html = html | replace: diagram_src, diagram_sized -%}
+{%- endfor -%}
+{%- comment -%} The "Kısaca" / "In short" list becomes a labelled summary box {%- endcomment -%}
+{%- if is_tr -%}{%- assign summary_marker = '<p><strong>Kısaca</strong></p>' -%}{%- assign summary_label = 'Kısaca' -%}{%- else -%}{%- assign summary_marker = '<p><strong>In short</strong></p>' -%}{%- assign summary_label = 'In short' -%}{%- endif -%}
+{%- if html contains summary_marker -%}
+  {%- assign summary_split = html | split: summary_marker -%}
+  {%- assign summary_rest = summary_split[1] | replace_first: '</ul>', '</ul></section>' -%}
+  {%- capture html -%}{{ summary_split[0] }}<section class="summary-box" aria-label="{{ summary_label }}"><p class="section-label">{{ summary_label }}</p>{{ summary_rest }}{%- endcapture -%}
+{%- endif -%}
+{%- comment -%} The article's short "jump to each part" list (lead sentence + list) gives way to the full table of contents {%- endcomment -%}
+{%- if is_tr -%}{%- assign jump_marker = '<p>Kısımlara buradan geçebilirsiniz.</p>' -%}{%- else -%}{%- assign jump_marker = '<p>You can jump to each part from here.</p>' -%}{%- endif -%}
+{%- if html contains jump_marker -%}
+  {%- assign jump_split = html | split: jump_marker -%}
+  {%- assign jump_list = jump_split[1] | split: '</ul>' | first | append: '</ul>' -%}
+  {%- assign jump_rest = jump_split[1] | remove_first: jump_list -%}
+  {%- assign html = jump_split[0] | append: jump_rest -%}
+{%- endif -%}
+{%- comment -%} Navigation is built from the headings before they are restructured {%- endcomment -%}
+{%- capture part_nav -%}{% include part-nav.html html=html is_tr=is_tr %}{%- endcapture -%}
+{%- capture contents -%}{% include contents.html html=html is_tr=is_tr %}{%- endcapture -%}
+{%- comment -%}
+Part headings: "Part N · Name: Subtitle" → small-caps "Part N", the name, the subtitle; the part's illustration goes below.
+Sections (H3) inside a part get their number (N.1, N.2…) before the heading; a section listed in
+_data/illustrations.yml gets its illustration after its first paragraph.
+{%- endcomment -%}
+{%- assign h2_chunks = html | split: '<h2 id="' -%}
+{%- assign rebuilt = h2_chunks | first -%}
+{%- for chunk in h2_chunks offset:1 -%}
+  {%- comment -%} Liquid does not let `assign` overwrite the loop variable inside the loop, hence new_chunk {%- endcomment -%}
+  {%- assign new_chunk = chunk -%}
+  {%- assign part_fig = "" -%}
+  {%- assign head = chunk | split: '</h2>' | first -%}
+  {%- assign head_text = head | split: '">' | last -%}
+  {%- assign prefix = head_text | slice: 0, 6 -%}
+  {%- if prefix == "Kısım " or prefix == "Part 1" or prefix == "Part 2" or prefix == "Part 3" or prefix == "Part 4" or prefix == "Part 5" or prefix == "Part 6" -%}
+    {%- assign head_id = head | split: '">' | first -%}
+    {%- assign part_bits = head_text | split: ' · ' -%}
+    {%- assign part_number = part_bits[0] | split: ' ' | last -%}
+    {%- assign part_img = site.data.illustrations.parts | where: "part", part_number | first -%}
+    {%- if part_img -%}{%- capture part_fig -%}{% include illustration.html img=part_img kind="part" is_tr=is_tr %}{%- endcapture -%}{%- endif -%}
+    {%- assign part_full = part_bits[1] -%}
+    {%- assign part_name = part_full | split: ': ' | first -%}
+    {%- assign part_subtitle = part_full | remove_first: part_name | remove_first: ': ' -%}
+    {%- capture new_head -%}{{ head_id }}" class="part-heading"><span class="part-heading__number">{{ part_bits[0] }}</span><span class="visually-hidden"> · </span><span class="part-heading__title">{{ part_name }}</span>{% if part_subtitle != "" %}<span class="visually-hidden">: </span><span class="part-heading__subtitle">{{ part_subtitle }}</span>{% endif %}{%- endcapture -%}
+    {%- assign new_chunk = chunk | replace_first: head, new_head -%}
+    {%- comment -%} The part illustration goes right under the part heading (heading first, as with the cover) {%- endcomment -%}
+    {%- if part_fig != "" -%}
+      {%- assign heading_and_fig = '</h2>' | append: part_fig -%}
+      {%- assign new_chunk = new_chunk | replace_first: '</h2>', '__FIG__' | replace_first: '__FIG__', heading_and_fig -%}
+    {%- endif -%}
+    {%- assign h3_chunks = new_chunk | split: '<h3 id="' -%}
+    {%- assign rebuilt_part = h3_chunks | first -%}
+    {%- for h3_chunk in h3_chunks offset:1 -%}
+      {%- assign h3_head = h3_chunk | split: '</h3>' | first -%}
+      {%- assign h3_id = h3_head | split: '">' | first -%}
+      {%- assign h3_text = h3_head | remove_first: h3_id | remove_first: '">' -%}
+      {%- capture h3_title -%}{% include section-title.html text=h3_text %}{%- endcapture -%}
+      {%- capture new_h3 -%}{{ h3_id }}" class="section-heading"><span class="section-heading__number">{{ part_number }}.{{ forloop.index }}</span> <span class="section-heading__title">{{ h3_title }}</span>{%- endcapture -%}
+      {%- assign new_h3_chunk = h3_chunk | replace_first: h3_head, new_h3 -%}
+      {%- assign section_number = part_number | append: '.' | append: forloop.index -%}
+      {%- assign section_img = site.data.illustrations.sections | where: "number", section_number | first -%}
+      {%- if section_img -%}
+        {%- assign section_kind = section_img.kind | default: "inline" -%}
+        {%- capture section_fig -%}{% include illustration.html img=section_img kind=section_kind is_tr=is_tr %}{%- endcapture -%}
+        {%- comment -%} A margin drawing goes right after the heading (beside the first paragraph); an inline one after
+        the first paragraph that is followed by plain text (_includes/after-text-paragraph.html) {%- endcomment -%}
+        {%- if section_kind == "margin" -%}
+          {%- assign heading_and_fig = '</h3>' | append: section_fig -%}
+          {%- assign new_h3_chunk = new_h3_chunk | replace_first: '</h3>', '__FIG__' | replace_first: '__FIG__', heading_and_fig -%}
+        {%- else -%}
+          {%- comment -%} the last section of a part is followed by the next part's opener, so its end is not a good place {%- endcomment -%}
+          {%- if forloop.last -%}{%- assign section_end_ok = false -%}{%- else -%}{%- assign section_end_ok = true -%}{%- endif -%}
+          {%- capture new_h3_chunk -%}{% include after-text-paragraph.html html=new_h3_chunk fig=section_fig end_ok=section_end_ok %}{%- endcapture -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- assign rebuilt_part = rebuilt_part | append: '<h3 id="' | append: new_h3_chunk -%}
+    {%- endfor -%}
+    {%- assign new_chunk = rebuilt_part -%}
+  {%- endif -%}
+  {%- assign rebuilt = rebuilt | append: '<h2 id="' | append: new_chunk -%}
+{%- endfor -%}
+{%- assign html = rebuilt -%}
+{%- comment -%} Illustrations keyed by heading id (sections outside the parts, e.g. in the introduction) {%- endcomment -%}
+{%- for section_img in site.data.illustrations.sections -%}
+  {%- if is_tr -%}{%- assign section_heading = section_img.heading_tr -%}{%- else -%}{%- assign section_heading = section_img.heading_en -%}{%- endif -%}
+  {%- if section_heading -%}
+    {%- assign marker = '<h3 id="' | append: section_heading | append: '"' -%}
+    {%- if html contains marker -%}
+      {%- assign html_before = html | split: marker | first -%}
+      {%- assign html_after = html | remove_first: html_before -%}
+      {%- assign section_kind = section_img.kind | default: "inline" -%}
+      {%- capture section_fig -%}{% include illustration.html img=section_img kind=section_kind is_tr=is_tr %}{%- endcapture -%}
+      {%- if section_kind == "margin" -%}
+        {%- assign heading_and_fig = '</h3>' | append: section_fig -%}
+        {%- assign html_after = html_after | replace_first: '</h3>', '__FIG__' | replace_first: '__FIG__', heading_and_fig -%}
+      {%- else -%}
+        {%- capture html_after -%}{% include after-text-paragraph.html html=html_after fig=section_fig end_ok=false %}{%- endcapture -%}
+      {%- endif -%}
+      {%- assign html = html_before | append: html_after -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- comment -%} The table of contents and the "where you left off" slot sit before the first H2, after the opening {%- endcomment -%}
+{%- assign html_intro = html | split: '<h2 ' | first -%}
+{%- assign html_rest = html | remove_first: html_intro -%}
+<html lang="{{ page.lang | default: site.lang | default: "en-US" }}" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title | default: site.title | escape }}</title>
+{% seo title=false %}
+    {%- comment -%} The page opens in the light theme (data-theme on <html>, so also without JS). A reader's own choice is
+    kept in localStorage: "dark", or "system" to follow the device. {%- endcomment %}
+    <script>try{var t=localStorage.getItem('article:theme'),r=document.documentElement;if(t==='dark')r.setAttribute('data-theme','dark');else if(t==='system')r.removeAttribute('data-theme')}catch(e){}</script>
+    <style>{% include fonts.css %}</style>
+    {%- comment -%} ?v= = build time, so a new build is never served an old cached stylesheet {%- endcomment -%}
+    {%- assign css_version = site.time | date: '%s' %}
+    <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: css_version | relative_url }}">
+    {% include head-custom.html %}
+  </head>
+  <body>
+    {%- comment -%} Site header, sticky on every screen: title (the current section joins it, article.js), language,
+    theme switch (article.js puts it in the slot), source repository. Below 1180px a menu button opens the part list. {%- endcomment %}
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-header__brand" href="#"><span class="site-header__name">Lossless Agentic Development</span><span class="site-header__name-short" aria-hidden="true">LAD</span></a>
+        <span class="site-header__section"></span>
+        <div class="site-header__actions">
+          {%- if is_tr %}
+          <a class="site-header__lang" href="{{ "/" | relative_url }}" hreflang="en" lang="en"><span class="site-header__lang-long">English</span><span class="site-header__lang-short">EN</span></a>
+          {%- else %}
+          <a class="site-header__lang" href="{{ "/tr/" | relative_url }}" hreflang="tr" lang="tr"><span class="site-header__lang-long">Türkçe</span><span class="site-header__lang-short">TR</span></a>
+          {%- endif %}
+          <span class="site-header__theme"></span>
+          {%- if site.source_repo and site.source_repo != "" %}
+          <a class="site-header__repo" href="{{ site.source_repo }}" title="{% if is_tr %}Kaynak kod (GitHub){% else %}Source (GitHub){% endif %}" aria-label="{% if is_tr %}Kaynak kod (GitHub){% else %}Source (GitHub){% endif %}"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+          {%- endif %}
+        </div>
+      </div>
+    </header>
+    <div class="layout">
+      <nav class="part-nav" aria-label="{% if is_tr %}Kısımlar ve bölümler{% else %}Parts and sections{% endif %}">
+        <p class="section-label">{% if is_tr %}Kısımlar{% else %}Parts{% endif %}</p>
+        {{ part_nav }}
+      </nav>
+      <article class="article markdown-body">
+        {{ html_intro }}
+        {%- if site.data.illustrations.cover %}
+        {% include illustration.html img=site.data.illustrations.cover kind="cover" is_tr=is_tr %}
+        {%- endif %}
+        <div class="resume-slot"></div>
+        {{ contents }}
+        {{ html_rest }}
+
+        {% include about-box.html %}
+      </article>
+    </div>
+    <a class="back-to-top" href="#" aria-label="{% if is_tr %}Başa dön{% else %}Back to top{% endif %}">↑<span> {% if is_tr %}Başa dön{% else %}Back to top{% endif %}</span></a>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+    <script src="{{ "/assets/js/article.js?v=" | append: css_version | relative_url }}" defer></script>
+    {%- if site.goatcounter and site.goatcounter != "" %}
+    {%- comment -%} Visitor counts (GoatCounter: no cookies). Off while _config.yml has no site code. {%- endcomment %}
+    <script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+    {%- endif %}
+  </body>
+</html>

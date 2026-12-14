@@ -1,0 +1,12 @@
+{%- comment -%}
+Section title without a leading "N. " or "NN. " (headings such as "1. Okumadan Dokunma" or "10. Her Kırmızı Test…" are
+numbered by the layout as "2.1", "2.10").
+Usage: {% capture title %}{% include section-title.html text=heading_text %}{% endcapture %}
+{%- endcomment -%}
+{%- assign first_char = include.text | slice: 0, 1 -%}
+{%- assign second_char = include.text | slice: 1, 1 -%}
+{%- assign after_one_digit = include.text | slice: 1, 2 -%}
+{%- assign after_two_digits = include.text | slice: 2, 2 -%}
+{%- if after_one_digit == ". " and "123456789" contains first_char -%}{{ include.text | slice: 3, 1000 }}
+{%- elsif after_two_digits == ". " and "123456789" contains first_char and "0123456789" contains second_char -%}{{ include.text | slice: 4, 1000 }}
+{%- else -%}{{ include.text }}{%- endif -%}

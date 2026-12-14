@@ -1,0 +1,29 @@
+{%- comment -%}
+FAQ structured data (schema.org FAQPage), generated from the page's front matter `faq` list.
+Renders nothing when the list is absent. Questions and answers mirror the page's problem → solution table.
+{%- endcomment -%}
+{%- if page.faq -%}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","inLanguage":{{ page.lang | default: site.lang | jsonify }},"mainEntity":[
+{%- for item in page.faq -%}
+{"@type":"Question","name":{{ item.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ item.a | jsonify }}}}{%- unless forloop.last -%},{%- endunless -%}
+{%- endfor -%}
+]}
+</script>
+{%- endif -%}
+{%- comment -%}
+Language versions: EN (/) and TR (/tr/) are the same article in two languages. hreflang tells search engines so;
+x-default sends readers with no matching language to English. Rendered on these two pages only.
+{%- endcomment -%}
+{%- if page.url == "/" or page.url == "/tr/" %}
+<link rel="alternate" hreflang="en" href="{{ "/" | absolute_url }}">
+<link rel="alternate" hreflang="tr" href="{{ "/tr/" | absolute_url }}">
+<link rel="alternate" hreflang="x-default" href="{{ "/" | absolute_url }}">
+{%- endif %}
+{%- comment -%}
+Site icon in the site's ink colours: dark square with a white L, inverted when the browser is in dark mode (inside the
+SVG). PNG copies for browsers without SVG icons and for the iOS home screen; /favicon.ico for clients that ask for it.
+{%- endcomment %}
+<link rel="icon" href="{{ "/assets/favicon.svg" | relative_url }}" type="image/svg+xml">
+<link rel="icon" href="{{ "/assets/favicon-32.png" | relative_url }}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ "/assets/apple-touch-icon.png" | relative_url }}">

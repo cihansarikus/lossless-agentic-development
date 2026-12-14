@@ -1,0 +1,97 @@
+# Decorative pen-and-ink illustrations (generated with AI), placed by _layouts/default.html on the site only.
+# The article Markdown does not contain them.
+# Files live in assets/images/ as grayscale WebP; the site inverts them in the dark theme.
+#
+# Placement standard:
+#   cover    under the title block, before the table of contents
+#   part     directly under its part heading (heading first, like the cover), nowhere else; one 4:1 frame for every part
+#   diagram  (Markdown, "Şekil N") under the sentence that introduces it
+#   inline   after the first paragraph whose next block is running text (_includes/after-text-paragraph.html);
+#            never right under a heading, never next to a diagram, table, callout or another image
+#   margin   beside the first paragraph of a short section, wide screens only
+#   R1 two visuals (diagram, image, table) always have at least one paragraph of text between them.
+
+cover:
+  file: cover.webp
+  width: 1280
+  height: 512
+  alt_tr: Bir makine yazıyor, bir el ipi tutuyor, ip ciltli bir kitaba uzanıyor
+  alt_en: A machine writes, a hand holds the thread, and the thread runs into a bound book
+  note_tr: Kapak ve bölüm görselleri yapay zekâ ile üretildi.
+  note_en: The cover and section illustrations were generated with AI.
+
+# Under each part heading. "part" is a string so it matches the number taken from the heading text.
+parts:
+  - part: "1"
+    file: part-1.webp
+    width: 1280
+    height: 320
+    alt_tr: Ayrı masaların hepsi aynı rafa bağlı
+    alt_en: Separate desks all connected to the same shelf
+  - part: "2"
+    file: part-2.webp
+    width: 1280
+    height: 320
+    alt_tr: Çalışan bir makinede tek bir dişli dikkatle değiştiriliyor
+    alt_en: One gear carefully replaced in a running machine
+  - part: "3"
+    file: part-3.webp
+    width: 1280
+    height: 320
+    alt_tr: Yolun üstünde yalnızca üç kapı ve her kapıda bir insan
+    alt_en: Only three gates along the path, a person at each
+  - part: "4"
+    file: part-4.webp
+    width: 1280
+    height: 320
+    alt_tr: Farklı mercekler aynı planı inceliyor, ayrı bir gözlemci yalnızca işaretlenen noktalara bakıyor
+    alt_en: Different lenses examine one blueprint, a separate observer checks only the marked spots
+  - part: "5"
+    file: part-5.webp
+    width: 1280
+    height: 320
+    alt_tr: Üç masadaki pusulaların hepsi aynı haritayı gösteriyor
+    alt_en: The compasses on all three desks point to the same map
+  - part: "6"
+    file: part-6.webp
+    width: 1280
+    height: 320
+    alt_tr: Dereyi geçen basamak taşları, ilk ikisi sağlam ve yakın
+    alt_en: Stepping stones across a stream, the first two solid and close
+
+# After the first paragraph of a section: by its section number (parts) or by its heading id (introduction).
+# kind: margin = a small drawing in the right margin beside the section's first paragraph (wide screens only),
+# for short sections where a full-width image would sit right next to another one.
+sections:
+  - number: "1.7"
+    file: inline-1-7.webp
+    width: 1280
+    height: 741
+    alt_tr: Dağınık notlar tek bir kural kitabında toplanıyor
+    alt_en: Scattered notes bound into a single rulebook
+  - number: "2.2"
+    file: inline-2-2.webp
+    width: 1280
+    height: 738
+    alt_tr: Göle düşen tek bir taşın halkaları uzaktaki nesnelere ulaşıyor
+    alt_en: Ripples from one pebble reach objects far away
+  - number: "2.3"
+    file: inline-2-3.webp
+    width: 1280
+    height: 438
+    alt_tr: Bir baskı makinesi yırtık sayfayı olduğu gibi çoğaltıyor
+    alt_en: A press copies a torn page exactly as it is
+  - number: "3.1"
+    file: inline-3-1.webp
+    width: 1280
+    height: 881
+    alt_tr: Kendi kendine dokuyan tezgâhın tek kolunda bir insan eli
+    alt_en: A human hand on the single lever of a self-running loom
+  - heading_tr: bitti-ne-anlama-gelir
+    heading_en: what-does-done-mean
+    kind: margin
+    file: inline-done.webp
+    width: 1140
+    height: 968
+    alt_tr: Bir makinenin çıkardığı kağıtta onay işareti
+    alt_en: A check mark on the paper a machine puts out

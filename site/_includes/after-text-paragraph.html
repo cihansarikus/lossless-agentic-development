@@ -1,0 +1,40 @@
+{%- comment -%}
+Placement standard for inline illustrations: the figure goes after the first paragraph whose next block is running
+text, so it never lands right next to a diagram, a table, a callout or another illustration (see the placement
+standard in _data/illustrations.yml). Invisible anchor paragraphs (<p><a id="…"></a></p>) are skipped. The end of the section
+counts as a good place only when the caller says the next block is another section heading (end_ok), not a part
+opener. When no place qualifies the html comes back unchanged.
+Usage: {% capture html %}{% include after-text-paragraph.html html=html fig=figure_html end_ok=true %}{% endcapture %}
+A sentinel keeps the last closing tag: Liquid's split drops a trailing empty piece.
+{%- endcomment -%}
+{%- assign pieces = include.html | append: '§END§' | split: '</p>' -%}
+{%- assign placed = false -%}
+{%- capture out -%}
+{%- for piece in pieces -%}
+  {{- piece -}}
+  {%- unless forloop.last -%}
+    </p>
+    {%- comment -%} the paragraph just closed must be text itself, not a diagram (<p><img …>) {%- endcomment -%}
+    {%- assign closed_start = piece | split: '<p' | last | slice: 0, 5 -%}
+    {%- unless placed or closed_start == '><img' -%}
+      {%- assign next_block = pieces[forloop.index] | strip -%}
+      {%- assign next_start = next_block | slice: 0, 3 -%}
+      {%- assign next_start_long = next_block | slice: 0, 8 -%}
+      {%- assign fits = false -%}
+      {%- if next_start_long == '<p><a id' -%}
+        {%- comment -%} an anchor paragraph: what counts is the block after it {%- endcomment -%}
+        {%- assign after_anchor = pieces[forloop.index | plus: 1] | strip -%}
+        {%- if after_anchor == '§END§' and include.end_ok -%}{%- assign fits = true -%}{%- endif -%}
+      {%- elsif next_block == '§END§' -%}
+        {%- if include.end_ok -%}{%- assign fits = true -%}{%- endif -%}
+      {%- elsif next_start == '<p>' and next_start_long != '<p><img ' -%}
+        {%- assign fits = true -%}
+      {%- elsif next_start == '<ul' or next_start == '<ol' or next_start == '<h4' -%}
+        {%- assign fits = true -%}
+      {%- endif -%}
+      {%- if fits -%}{{ include.fig }}{%- assign placed = true -%}{%- endif -%}
+    {%- endunless -%}
+  {%- endunless -%}
+{%- endfor -%}
+{%- endcapture -%}
+{{- out | remove: '§END§' -}}

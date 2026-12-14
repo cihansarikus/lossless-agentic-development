@@ -1,0 +1,403 @@
+---
+---
+
+@import "jekyll-theme-primer";
+
+// ---------------------------------------------------------------------------
+// Reading layout for a long single-page article.
+// Body 18px Source Serif / 1.6 on desktop and 17px on phones, text column ~640px (~70 characters per line),
+// off-black text, no rule under headings.
+// Monochrome: links are underlined text and the accent token equals the text colour. Frames (tables, figures, boxes,
+// code) are drawn in the text colour too ("ink"); only the hairlines inside tables and lists stay light grey.
+// Part headings are a small-caps label with the name in large serif (like the part navigation); sections inside a part
+// carry their number (4.1) in a column before the heading. All headings are left-aligned like the text.
+// Left: part navigation (Introduction · Part 1–6 · Closing). Right: empty, figures/tables/code widen into it.
+// Sizes in rem (WCAG 1.4.4). Theme: the page opens light; the reader can pick System or Dark (html[data-theme], set by
+// the theme switch in article.js and kept in this browser). Fully readable without JavaScript.
+// ---------------------------------------------------------------------------
+
+$content-width: 40rem;  // text column (~640px)
+$nav-width: 15rem;      // left part navigation
+$aside-width: 13rem;    // empty right side that figures and tables widen into
+$wide-breakpoint: 1180px;
+$phone-breakpoint: 759px;
+
+// Dark palette. Applied when the OS is dark and the reader has not picked Light, or when the reader picked Dark.
+@mixin dark-tokens {
+  color-scheme: dark;
+  --color-bg: #111418;
+  --color-text: #dadfe5;
+  --color-muted: #939ba5;
+  --color-border: #2a3038;
+  --color-surface: #171b21;
+  --color-accent: #dadfe5;
+  --color-callout-experience: #939ba5;
+  --color-callout-experience-bg: #171b21;
+}
+// Theme colours of jekyll-theme-primer that the tokens do not reach
+@mixin dark-overrides {
+  .markdown-body .highlighter-rouge, .markdown-body .highlight, .markdown-body pre, .markdown-body .highlight pre {
+    background-color: var(--color-surface) !important; color: var(--color-text) !important;
+  }
+  .markdown-body pre code { color: inherit !important; background: transparent !important; }
+  .markdown-body code { background-color: rgba(110, 118, 129, 0.25); }
+  .anchorjs-link { color: var(--color-muted) !important; }
+  .markdown-body .illustration img { filter: invert(1); mix-blend-mode: screen; }
+}
+
+:root {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-text: #242424;
+  --color-muted: #5e6670;
+  --color-border: #e4e7eb;
+  --color-surface: #f5f7f9;
+  --color-accent: #242424;               // monochrome: same as the text
+  --color-callout-experience: #5e6670;    // "From experience" callout: muted rule
+  --color-callout-experience-bg: #f5f7f9;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-size-body: 1.125rem;  // 18px
+}
+@media (max-width: $phone-breakpoint) {
+  :root { --font-size-body: 1.0625rem; }  // 17px on phones
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include dark-tokens; }
+}
+:root[data-theme="dark"] { @include dark-tokens; }
+
+body { background: var(--color-bg); color: var(--color-text); }
+
+// ---------- Page grid ----------
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, $content-width);
+  justify-content: center;
+  padding: 2.5rem max(20px, env(safe-area-inset-right, 0px)) 6rem max(20px, env(safe-area-inset-left, 0px));
+}
+.part-nav { display: none; }
+@media (min-width: $wide-breakpoint) {
+  .layout { grid-template-columns: $nav-width minmax(0, $content-width) $aside-width; column-gap: 3.5rem; }
+  .part-nav {
+    display: block; grid-column: 1; grid-row: 1;
+    position: sticky; top: calc(var(--header-height) + 2rem); align-self: start;
+    max-height: calc(100vh - var(--header-height) - 4rem); overflow: auto; padding-right: 0.5rem;
+  }
+  .article.markdown-body { grid-column: 2; }
+}
+
+// ---------- Article text ----------
+.article.markdown-body {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+  color: var(--color-text);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  counter-reset: figure;
+
+  // Vertical rhythm: paragraphs 1.3em apart, visuals 2.5rem, section breaks 3.5rem, so the space between blocks
+  // stays clearly larger than the space inside them
+  p { margin: 0 0 1.3em; }
+  a { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+  a:hover { text-decoration-color: currentColor; }
+  strong { font-weight: 600; }
+  ul, ol { padding-left: 1.4em; margin: 0 0 1.3em; }
+  li { margin: 0.3em 0; }
+  li > p { margin-bottom: 0.3em; }
+  hr { background-color: var(--color-border); height: 1px; }
+  :target { scroll-margin-top: calc(var(--header-height) + 1.5rem); }  // clear of the sticky header
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-ui);
+    color: var(--color-text);
+    border-bottom: 0;
+    padding-bottom: 0;
+    text-wrap: balance;
+  }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 1.1rem; }
+  h2 { font-size: calc(var(--font-size-body) * 1.45); font-weight: 700; line-height: 1.22; letter-spacing: -0.015em; margin: 2.6rem 0 0.8rem; }
+  h3 { font-size: calc(var(--font-size-body) * 1.2); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; margin: 2rem 0 0.6rem; }
+  h4 { font-size: calc(var(--font-size-body) * 1.02); font-weight: 600; line-height: 1.35; margin: 2.5rem 0 0.7rem; }
+
+  // Section headings: H3 inside a part (numbered) and the H2 sections of the introduction and closing, left-aligned
+  h3.section-heading, h2:not(.part-heading) {
+    text-align: left; font-size: calc(var(--font-size-body) * 1.45); font-weight: 600;
+    line-height: 1.25; letter-spacing: -0.015em; margin: 3.5rem 0 1.1rem;
+  }
+  // Number in its own column before the title (as in the part navigation): wrapped lines continue under the title
+  h3.section-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.55em; align-items: baseline; }
+  .section-heading__number { font-weight: 500; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  // anchor-js link icons sit in the left gutter on wide screens (in the grid they would cover the section number);
+  // narrower screens have no gutter for them, so they are hidden there
+  h3.section-heading, h2:not(.part-heading) { position: relative; }
+  h3.section-heading > .anchorjs-link, h2:not(.part-heading) > .anchorjs-link { position: absolute; left: -1.35em; top: 0.1em; padding-right: 0.3em; }
+  @media (max-width: $wide-breakpoint - 1px) {
+    h3.section-heading > .anchorjs-link, h2:not(.part-heading) > .anchorjs-link { display: none; }
+  }
+
+  // Header: eyebrow, title, byline, deck (definition), tagline
+  .article__eyebrow {
+    display: block; margin-bottom: 0.8rem;
+    font: 600 0.8125rem/1.4 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent);
+  }
+  h1 + p { font: 400 0.9375rem/1.5 var(--font-ui); color: var(--color-muted); margin-bottom: 1.8rem; }
+  h1 + p + p { font-size: 1.12em; line-height: 1.5; color: var(--color-muted); }
+  h1 + p + p + p { font-family: var(--font-ui); font-size: 1.05em; }
+
+  // Summary box ("In short")
+  .summary-box { background: var(--color-surface); border: 1px solid var(--color-text); border-radius: 8px; padding: 1.25rem 1.4rem 0.6rem; margin: 1.6rem 0 2rem; }
+  .summary-box ul { padding-left: 1.1em; margin: 0 0 0.6rem; }
+  .summary-box li { font-size: 0.95em; margin: 0.55em 0; }
+
+  // Part openings: <p><a id="part-N"></a></p>, then h2.part-heading = small-caps "Part N", name in large serif, subtitle below
+  p:has(> a[id^="part-"]), p:has(> a[id="closing"]) { margin: 0; }
+  // A part break (96px) reads clearly larger than a section break (48px)
+  h2.part-heading { margin: 6rem 0 2.25rem; text-align: left; font-weight: 400; letter-spacing: 0; }
+  // anchor-js appends its "#" link after the subtitle, which would open an empty line; the part navigation links parts already
+  h2.part-heading > .anchorjs-link { display: none; }
+  .part-heading__number {
+    display: block; margin-bottom: 0.3rem;
+    font: 400 1.05rem/1.2 var(--font-body); font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--color-muted);
+  }
+  .part-heading__title { display: block; font: 600 calc(var(--font-size-body) * 1.9)/1.15 var(--font-body); letter-spacing: -0.01em; color: var(--color-text); text-wrap: balance; }
+  .part-heading__subtitle { display: block; margin-top: 0.45rem; font: italic 400 calc(var(--font-size-body) * 1.1)/1.35 var(--font-body); color: var(--color-muted); text-wrap: balance; }
+
+  // Book-style table of contents (after the opening); a <details> that article.js closes on phones
+  .contents { margin: 2rem 0 3rem; font-family: var(--font-ui); }
+  .contents > summary {
+    display: flex; align-items: center; gap: 0.5rem; cursor: pointer; list-style: none; min-height: 24px;
+    padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-text);
+    font: 600 0.75rem/1.2 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted);
+  }
+  .contents > summary::-webkit-details-marker { display: none; }
+  .contents > summary::after { content: "+"; margin-left: auto; font-size: 1rem; letter-spacing: 0; }
+  .contents[open] > summary::after { content: "−"; }
+  .contents__cols { columns: 2 17rem; column-gap: 2.5rem; margin-top: 1.25rem; }
+  .contents__group { break-inside: avoid; margin-bottom: 1.5rem; }
+  .contents ol { list-style: none; margin: 0; padding: 0; }
+  .contents li { margin: 0; }
+  .contents a { color: var(--color-text); text-decoration: none; }
+  .contents a:hover span:first-child, .contents__part:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .contents__part {
+    display: block; margin-bottom: 0.35rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--color-text);
+    font: 600 1rem/1.35 var(--font-body);
+  }
+  .contents__part small { display: block; font: 600 0.6875rem/1.4 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
+  .contents__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; padding: 0.2rem 0; font: 400 0.875rem/1.4 var(--font-ui); }
+  .contents__number { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
+  // Callouts ("From experience", "Apply it in your own project"); other blockquotes stay plain
+  blockquote { color: var(--color-text); border-left: 3px solid var(--color-border); padding: 0.1rem 1.2rem; margin: 1.5rem 0; }
+  blockquote p:last-child { margin-bottom: 0; }
+  blockquote:has(> p.callout-experience), blockquote:has(> p.callout-practice) { border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; font-size: 0.95em; }
+  blockquote:has(> p.callout-experience) { background: var(--color-callout-experience-bg); border-left-color: var(--color-text); }
+  blockquote:has(> p.callout-practice) { background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg)); border-left-color: var(--color-accent); }
+  p.callout-experience > strong:first-child, p.callout-practice > strong:first-child {
+    display: block; margin-bottom: 0.45rem;
+    font: 600 0.75rem/1.2 var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  p.callout-experience > strong:first-child { color: var(--color-callout-experience); }
+  p.callout-practice > strong:first-child { color: var(--color-accent); }
+
+  // Tables
+  .table-wrap { overflow-x: auto; margin: 2rem 0; border: 1px solid var(--color-text); border-radius: 8px; }
+  .table-wrap:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .table-wrap table { display: table; width: 100%; max-width: none; margin: 0; border-collapse: collapse; font: 400 0.875rem/1.5 var(--font-ui); }
+  .table-wrap th, .table-wrap td { padding: 0.6rem 0.8rem; border: 0; border-bottom: 1px solid var(--color-border); vertical-align: top; text-align: left; }
+  .table-wrap th { background: var(--color-text); color: var(--color-bg); font-weight: 600; border-bottom-color: var(--color-text); }
+  .table-wrap th code { color: inherit; background: color-mix(in srgb, var(--color-bg) 18%, transparent); }
+  .table-wrap tr { background: var(--color-bg); border-top: 0; }
+  .table-wrap tr:nth-child(2n) { background: var(--color-bg); }
+  .table-wrap tr:last-child td { border-bottom: 0; }
+
+  // Figures (article.js builds <figure> with a caption; without JS a CSS counter numbers them)
+  img[src*=".svg"] { display: block; width: 100%; max-width: none; height: auto; border: 1px solid var(--color-text); border-radius: 10px; }
+  figure.figure { margin: 2.5rem 0; }
+  figure.figure a { display: block; cursor: zoom-in; }
+  figure.figure figcaption { margin-top: 0.7rem; font: 400 0.875rem/1.45 var(--font-ui); color: var(--color-muted); }
+  .figure__number { color: var(--color-text); font-weight: 600; margin-right: 0.4em; }
+  p:has(> img[src*=".svg"]) { counter-increment: figure; margin: 2.5rem 0; }
+  p:has(> img[src*=".svg"])::after { content: "Şekil " counter(figure); display: block; margin-top: 0.7rem; font: 400 0.875rem/1.45 var(--font-ui); color: var(--color-muted); }
+  &:lang(en) p:has(> img[src*=".svg"])::after { content: "Figure " counter(figure); }
+
+  // Code
+  code { font-family: var(--font-mono); font-size: 0.82em; background: var(--color-surface); border-radius: 4px; padding: 0.1em 0.35em; }
+  pre, .highlight pre { background: var(--color-surface); border: 1px solid var(--color-text); border-radius: 6px; padding: 1rem 1.25rem; font: 400 0.875rem/1.6 var(--font-mono); }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  // Decorative pen-and-ink illustrations (layout + _data/illustrations.yml). White paper blends into the page
+  // (multiply); in the dark theme the drawing is inverted and blends into the dark page (see dark-overrides).
+  // Space around images (36–44px) stays clearly larger than the space between paragraphs (20px), so an image never
+  // looks glued to the heading or the text next to it
+  .illustration { margin: 2.5rem 0; }
+  .illustration img { display: block; width: 100%; max-width: none; height: auto; border: 0; border-radius: 0; background: transparent; mix-blend-mode: multiply; }
+  .illustration figcaption { margin-top: 0.4rem; font: 400 0.8125rem/1.4 var(--font-ui); color: var(--color-muted); }
+  .illustration--cover { margin: 2rem 0 2.5rem; }
+  // Part illustration under the part heading and its subtitle, then the part's text
+  .illustration--part { margin: 2.25rem 0 2.75rem; }
+  h2.part-heading:has(+ .illustration--part) { margin-bottom: 0; }
+  // Inline drawings keep their proportions; tall ones are capped so they do not push the text away
+  .illustration--inline img { width: auto; max-width: 100%; max-height: 22rem; margin: 0 auto; }
+  // Margin drawing: beside the first paragraph of a short section, in the empty right margin (wide screens only)
+  .illustration--margin { display: none; }
+
+  // "Where you left off" banner (added by article.js)
+  .resume-banner {
+    display: flex; flex-wrap: wrap; gap: 0.25em 0.75em; align-items: baseline;
+    border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 8px;
+    padding: 0.6em 0.9em; margin: 0 0 1.6em; font: 400 0.9375rem/1.45 var(--font-ui);
+    button { margin-left: auto; font: inherit; font-size: 0.875rem; color: var(--color-muted); background: none; border: 0; cursor: pointer; padding: 0.25em 0.5em; min-height: 24px; }
+  }
+
+  // About this article
+  .about-box { margin-top: 4em; padding: 1.2em 1.4em; background: var(--color-surface); border-radius: 10px; font: 400 1rem/1.55 var(--font-ui); }
+  .about-box h2 { margin: 0 0 0.6rem; text-align: left; font-size: 1.15rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .about-box p { margin-bottom: 0.5em; }
+}
+
+// Shared label style (summary box, part navigation)
+.section-label { font: 600 0.75rem/1.2 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); margin: 0 0 0.75rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+// Wide screens: figures, tables and code widen into the empty right side
+@media (min-width: $wide-breakpoint) {
+  .article.markdown-body .illustration--margin {
+    display: block; float: right; clear: right; width: $aside-width;
+    margin: 0.2rem calc(-1 * (#{$aside-width} + 3.5rem)) 1rem 0;
+  }
+  .article.markdown-body figure.figure,
+  .article.markdown-body p:has(> img[src*=".svg"]),
+  .article.markdown-body .table-wrap,
+  .article.markdown-body .contents,
+  .article.markdown-body div.highlighter-rouge { width: calc(100% + #{$aside-width}); }
+}
+
+// Code samples in the appendix read as plain text: syntax colouring (and its "error" highlight) is off
+.markdown-body .highlight * { color: inherit !important; background: transparent !important; font-style: normal !important; font-weight: inherit !important; }
+
+// Dark mode: override the theme's fixed colours
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { @include dark-overrides; }
+}
+:root[data-theme="dark"] { @include dark-overrides; }
+
+// ---------- Part navigation (left rail) ----------
+.part-nav { font: 400 0.9375rem/1.4 var(--font-body); }
+.part-nav .section-label { margin-bottom: 1rem; font: 400 0.9375rem/1.2 var(--font-body); font-variant-caps: all-small-caps; letter-spacing: 0.08em; text-transform: none; }
+.part-nav__list { list-style: none; margin: 0; padding: 0; position: relative; }
+.part-nav__list::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: var(--color-border); }
+.part-nav__item { position: relative; margin: 0; padding: 0.35rem 0; }
+.part-nav__link { display: flex; gap: 0.75rem; align-items: flex-start; color: var(--color-muted); text-decoration: none; }
+.part-nav__link:hover { color: var(--color-accent); }
+.part-nav__dot { flex: none; width: 11px; height: 11px; margin-top: 5px; border-radius: 50%; background: var(--color-bg); border: 1px solid var(--color-muted); position: relative; z-index: 1; }
+.part-nav__number { display: block; font-size: 0.875rem; font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--color-muted); }
+.part-nav__item.is-done .part-nav__dot { background: var(--color-muted); border-color: var(--color-muted); }
+.part-nav__item.is-current > .part-nav__link { color: var(--color-text); font-weight: 600; }
+.part-nav__item.is-current .part-nav__dot { background: var(--color-text); border-color: var(--color-text); }
+.part-nav__item.is-current .part-nav__number { color: var(--color-accent); }
+.part-nav__sections { list-style: none; margin: 0.5rem 0 0.3rem 1.5rem; padding: 0; }
+.part-nav__sections a { display: block; color: var(--color-muted); text-decoration: none; padding: 0.3rem 0.5rem 0.3rem 0.65rem; margin: 0 0 2px -0.65rem; font-size: 0.875rem; line-height: 1.45; }
+// Numbered sections: the number sits in its own column, so wrapped lines continue under the title, not under the number
+.part-nav__sections a:has(> .part-nav__section-number) { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); column-gap: 0.2em; }
+.part-nav__sections a:hover { color: var(--color-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.part-nav__sections a[aria-current] { color: var(--color-text); font-weight: 600; box-shadow: inset 2px 0 0 var(--color-text); }
+// With JavaScript only the current stop keeps its sections open
+html.js .part-nav__item:not(.is-current) > .part-nav__sections { display: none; }
+.part-nav__section-number { color: var(--color-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+// ---------- Byline with theme switch (built by article.js) ----------
+.article.markdown-body .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.theme-switch { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--color-border); border-radius: 999px; }
+.theme-switch button {
+  display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0;
+  border: 0; border-radius: 999px; background: none; color: var(--color-muted); cursor: pointer;
+}
+.theme-switch button:hover { color: var(--color-text); }
+.theme-switch button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-border); }
+.theme-switch button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.theme-switch svg { width: 16px; height: 16px; }
+
+// ---------- Back to top ----------
+.back-to-top {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 999px; padding: 6px 14px;
+  font: 400 0.875rem/1.4 var(--font-ui); color: var(--color-muted); text-decoration: none;
+  box-shadow: 0 1px 3px rgba(31, 35, 40, 0.12);
+}
+.back-to-top:hover { color: var(--color-accent); text-decoration: none; }
+@media (max-width: $phone-breakpoint) {
+  .back-to-top { padding: 6px 11px; }
+  .back-to-top span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+// ---------- Site header (in the layout; sticky on every screen) ----------
+// Left: the title as text (LAD on phones); once the reader is past the opening the current section joins it (article.js).
+// Translucent with a blur, so the page shows faintly through it while the text stays readable.
+// Right: language, theme switch, source repository. Its inner edge lines up with the page grid: the rail and the
+// aside on wide screens, the text column below 1180px, where a menu button opens the part list as a panel.
+:root { --header-height: 52px; }
+@media (max-width: $wide-breakpoint - 1px) { :root { --header-height: 48px; } }
+.site-header {
+  position: sticky; top: 0; z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--color-border);
+  font: 400 0.875rem/1.3 var(--font-ui); color: var(--color-text);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-header { background: var(--color-bg); } }
+.site-header__inner {
+  box-sizing: content-box; display: flex; align-items: center; gap: 0.75rem;
+  height: var(--header-height); max-width: $content-width; margin: 0 auto;
+  padding: 0 max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: $wide-breakpoint) { .site-header__inner { max-width: $nav-width + $content-width + $aside-width + 7rem; } }
+.site-header a { color: inherit; text-decoration: none; }
+.site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+.site-header__brand { display: inline-flex; flex: none; align-items: center; min-height: 36px; font-weight: 600; letter-spacing: -0.005em; }
+.site-header__name-short { display: none; }
+.site-header__section { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-muted); }
+.site-header.has-section .site-header__section::before {
+  content: ""; display: inline-block; width: 1px; height: 1em; margin-right: 0.75rem; vertical-align: -0.15em; background: var(--color-border);
+}
+.site-header__number { margin-right: 0.1em; font-variant-numeric: tabular-nums; }
+.site-header__actions { display: flex; flex: none; align-items: center; gap: 0.35rem; }
+.site-header__lang, .site-header__repo { display: inline-flex; align-items: center; min-height: 32px; padding: 0 0.5rem; border-radius: 8px; }
+.site-header__lang, .site-header__repo { color: var(--color-muted) !important; }
+.site-header__lang:hover, .site-header__repo:hover { color: var(--color-text) !important; }
+.site-header__repo svg { width: 18px; height: 18px; }
+.site-header .theme-switch { margin-left: 0; }
+.site-header__lang-short { display: none; }
+.site-header__menu {
+  display: none; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; margin-left: -8px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer;
+}
+.site-header__menu svg { width: 18px; height: 18px; }
+.site-header__close, .site-header__menu[aria-expanded="true"] .site-header__open { display: none; }
+.site-header__menu[aria-expanded="true"] .site-header__close { display: inline; }
+@media (max-width: $wide-breakpoint - 1px) {
+  .site-header__menu { display: inline-flex; }
+  // the section name takes the title's place, so a phone has room for it
+  .site-header.has-section .site-header__brand, .site-header.has-section .site-header__section::before { display: none; }
+  .site-header.has-section .site-header__section { cursor: pointer; color: var(--color-text); }
+  .site-header__repo { display: none; }
+  .part-nav.is-open {
+    display: block; position: fixed; z-index: 30; inset: calc(var(--header-height) + env(safe-area-inset-top, 0px)) 0 0 0;
+    overflow: auto; overscroll-behavior: contain; background: var(--color-bg);
+    padding: 1.25rem max(20px, env(safe-area-inset-right, 0px)) 2.5rem max(20px, env(safe-area-inset-left, 0px));
+  }
+  html.reading-menu-open { overflow: hidden; }
+}
+@media (max-width: $phone-breakpoint) {
+  .site-header__lang-long, .site-header__name { display: none; }
+  .site-header__lang-short, .site-header__name-short { display: inline; }
+  .site-header__inner { gap: 0.5rem; }
+}
+@media print { .site-header { display: none; } }

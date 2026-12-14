@@ -1,0 +1,22 @@
+{%- comment -%}
+"About this article" box at the end of the page: author, last update, citation, feedback.
+Personal details come from _config.yml (about_box.*); empty values are not rendered. The LinkedIn link carries
+rel="me author" so the profile is tied to the author.
+Date rows appear once the front matter has date / last_modified_at.
+{%- endcomment -%}
+{%- assign is_tr = false -%}{%- if page.lang == "tr" -%}{%- assign is_tr = true -%}{%- endif -%}
+{%- if is_tr -%}{%- assign author_note = site.about_box.author_note_tr -%}{%- else -%}{%- assign author_note = site.about_box.author_note_en -%}{%- endif -%}
+<section class="about-box" aria-label="{% if is_tr %}Yazı hakkında{% else %}About this article{% endif %}">
+  <h2 id="{% if is_tr %}yazi-hakkinda{% else %}about-this-article{% endif %}">{% if is_tr %}Yazı Hakkında{% else %}About This Article{% endif %}</h2>
+  <p><strong>{% if is_tr %}Yazar.{% else %}Author.{% endif %}</strong> {{ site.author }}{% if author_note and author_note != "" %}, {{ author_note }}{% endif %}{% if site.about_box.linkedin and site.about_box.linkedin != "" %} · <a href="{{ site.about_box.linkedin }}" rel="me author noopener" target="_blank">LinkedIn</a>{% endif %}</p>
+  {%- if page.last_modified_at %}
+  <p><strong>{% if is_tr %}Son güncelleme.{% else %}Last updated.{% endif %}</strong> {{ page.last_modified_at | date: "%Y-%m-%d" }}</p>
+  {%- endif %}
+  <p><strong>{% if is_tr %}Atıf.{% else %}Cite as.{% endif %}</strong> {{ site.author }}{% if page.date %} ({{ page.date | date: "%Y" }}){% endif %}. <em>Lossless Agentic Development (LAD)</em>. {{ page.url | absolute_url }}</p>
+  {%- if site.goatcounter and site.goatcounter != "" %}
+  <p><strong>{% if is_tr %}Gizlilik.{% else %}Privacy.{% endif %}</strong> {% if is_tr %}Bu site çerez kullanmaz. Ziyaret sayıları GoatCounter ile toplanır.{% else %}This site sets no cookies. Visit counts are collected with GoatCounter.{% endif %}</p>
+  {%- endif %}
+  {%- if site.about_box.feedback and site.about_box.feedback != "" %}
+  <p><strong>{% if is_tr %}Geri bildirim.{% else %}Feedback.{% endif %}</strong> {{ site.about_box.feedback }}</p>
+  {%- endif %}
+</section>

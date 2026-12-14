@@ -1,0 +1,34 @@
+title: Lossless Agentic Development (LAD)
+description: A method for building with AI coding agents, from a new project to a legacy (brownfield) codebase, without losing context or breaking working code.
+author: Cihan Sarıkuş
+lang: en
+theme: jekyll-theme-primer
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+exclude:
+  - README.md
+# "About this article" box (_includes/about-box.html). Empty values are not rendered.
+about_box:
+  author_note_tr: ""   # short author introduction, Turkish
+  author_note_en: ""   # short author introduction, English
+  feedback: ""         # feedback address or link
+  linkedin: https://www.linkedin.com/in/cihansarikus   # author's profile, shown next to the name
+# Source repository of the site, linked from the header (empty = no link)
+source_repo: https://github.com/cihansarikus/lossless-agentic-development
+# Visitor counts with GoatCounter (no cookies): the site code from <code>.goatcounter.com. Empty = no counting script
+# and no privacy line in the "About this article" box.
+goatcounter: ""
+# Google Search Console ownership check: jekyll-seo-tag writes the meta tag. Uncomment once Search Console gives the
+# code (an empty value would still print an empty tag).
+# webmaster_verifications:
+#   google: "<code from Search Console>"
+# The Search Console ownership file stays at the site root but out of sitemap.xml (it is not a page)
+defaults:
+  - scope:
+      path: "google*.html"
+    values:
+      sitemap: false

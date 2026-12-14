@@ -1,0 +1,7 @@
+{%- comment -%}
+One decorative illustration from _data/illustrations.yml.
+Usage: {% include illustration.html img=entry kind="cover|part|inline" is_tr=is_tr %}
+The cover loads first (fetchpriority high) and carries the AI note; the others load lazily. Not numbered as figures.
+{%- endcomment -%}
+{%- if include.is_tr -%}{%- assign alt = include.img.alt_tr -%}{%- assign note = include.img.note_tr -%}{%- else -%}{%- assign alt = include.img.alt_en -%}{%- assign note = include.img.note_en -%}{%- endif -%}
+<figure class="illustration illustration--{{ include.kind }}"><img src="{{ '/assets/images/' | append: include.img.file | relative_url }}" alt="{{ alt | escape }}" width="{{ include.img.width }}" height="{{ include.img.height }}"{% if include.kind == "cover" %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">{% if note %}<figcaption>{{ note }}</figcaption>{% endif %}</figure>

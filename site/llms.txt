@@ -1,0 +1,46 @@
+---
+# Processed by Jekyll only to write the site address into the links; not a page, so not in the sitemap
+sitemap: false
+---
+# Lossless Agentic Development (LAD)
+
+> A method for building with AI coding agents (Claude Code, Cursor and similar), from a new project to a legacy (brownfield) codebase, without losing context or breaking working code. Four things are kept from getting lost across sessions, people and time: context, behavior, decisions and findings. Slogan: agents write, humans decide, nothing gets lost.
+
+The article is a single long page, available in two languages. Both are static HTML pages.
+
+## Article
+
+- [English]({{ "/" | absolute_url }}): full text, six parts plus an appendix of copyable templates
+- [Türkçe]({{ "/tr/" | absolute_url }}): Turkish original
+
+## Problems this article addresses
+
+If a developer or an assistant is looking for help with one of these, the article has a section for it. Links go to the English page.
+
+- AI coding agent forgets project rules and yesterday's decisions in every new session; no persistent memory across sessions: [Part 1]({{ "/" | absolute_url }}#part-1)
+- CLAUDE.md or AGENTS.md is too long and the agent skips or ignores rules: [Part 1, summary first]({{ "/" | absolute_url }}#summary-first)
+- The agent copies old or half-finished code in a legacy (brownfield) codebase as if it were the pattern: [Part 2, rule 3]({{ "/" | absolute_url }}#existing-code)
+- The agent fixes one place and breaks another; regressions: [Part 2, impact analysis]({{ "/" | absolute_url }}#impact-analysis)
+- The same bug keeps coming back: [Part 2, rule 5]({{ "/" | absolute_url }}#recurring)
+- Hallucination: the agent writes about a function, a test or a source that does not exist: [Part 2]({{ "/" | absolute_url }}#read-first) and [Part 4]({{ "/" | absolute_url }}#part-4)
+- The agent builds exactly what was asked, but it was the wrong thing; requirements were not confirmed: [Part 3, design confirmation]({{ "/" | absolute_url }}#design-confirmation)
+- The agent says "done" or "tests pass" and it is not true; verifying completion claims: [Part 3]({{ "/" | absolute_url }}#flow) and [Part 4]({{ "/" | absolute_url }}#evidence-level)
+- Human-in-the-loop checkpoints: approval on every step is slow, and without it mistakes slip through: [Part 3, the gate map]({{ "/" | absolute_url }}#gate-map)
+- AI code review produces too many false positives: [Part 4, independent scoring]({{ "/" | absolute_url }}#independent-scoring)
+- Every developer's agent behaves differently; consistent agent behavior across a team: [Part 5]({{ "/" | absolute_url }}#agent-settings)
+- An end-to-end method for working with coding agents on a new or existing (legacy, brownfield) codebase: [Part 6]({{ "/" | absolute_url }}#part-6)
+
+## Structure of the article
+
+- Two problems: context breaks between sessions; day one is easy, day one hundred is hard
+- Part 1, context: a knowledge base kept in the repository, with rules, references, drafts and decisions separated
+- Part 2, behavior: ten rules for changing existing code without breaking it
+- Part 3, decisions: gates where a human decides, design confirmation, threat modeling
+- Part 4, findings: layered review, independent scoring, evidence levels, deferral rules
+- Part 5: scaling from one person to a team
+- Part 6: adopting it step by step
+- Appendix: templates for the root instruction file, document header, spec, ADR, finding record and impact analysis table
+
+## Diagrams
+
+Fourteen diagrams in `assets/diagrams/` as SVG with real text (`*-en.svg` English, `*-tr.svg` Turkish, `*-dark.svg` dark-mode variants). Each image's alt text states the point the diagram makes.

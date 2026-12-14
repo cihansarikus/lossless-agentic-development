@@ -1,0 +1,56 @@
+{%- comment -%}
+Book-style table of contents, placed right after the article opening (two columns on wide screens).
+Groups: Introduction (H2s before Part 1) · Part 1–6 (heading + numbered H3 sections) · Closing (H2s after Part 6).
+Built from the rendered article HTML at build time; numbers match the section headings (4.1, 4.2…).
+It is a <details> element: open by default, article.js closes it on phones so the text starts sooner.
+Usage: {% include contents.html html=content is_tr=is_tr %}
+{%- endcomment -%}
+{%- assign toc_h2_chunks = include.html | split: '<h2 id="' -%}
+{%- assign toc_intro = "" -%}{%- assign toc_closing = "" -%}{%- assign toc_parts = "" -%}
+{%- assign toc_part_count = 0 -%}{%- assign toc_intro_first = "" -%}{%- assign toc_closing_first = "" -%}
+{%- for chunk in toc_h2_chunks offset:1 -%}
+  {%- assign head = chunk | split: '</h2>' | first -%}
+  {%- assign head_id = head | split: '">' | first -%}
+  {%- assign head_text = head | split: '">' | last | strip_html | strip -%}
+  {%- assign head_prefix = head_text | slice: 0, 6 -%}
+  {%- if head_prefix == "Kısım " or head_prefix == "Part 1" or head_prefix == "Part 2" or head_prefix == "Part 3" or head_prefix == "Part 4" or head_prefix == "Part 5" or head_prefix == "Part 6" -%}
+    {%- assign toc_part_count = toc_part_count | plus: 1 -%}
+    {%- assign part_bits = head_text | split: ' · ' -%}
+    {%- assign part_name = part_bits[1] | split: ':' | first -%}
+    {%- assign part_number = part_bits[0] | split: ' ' | last -%}
+    {%- capture part_rows -%}
+      {%- assign h3_chunks = chunk | split: '<h3 id="' -%}
+      {%- for h3_chunk in h3_chunks offset:1 -%}
+        {%- assign h3 = h3_chunk | split: '</h3>' | first -%}
+        {%- assign h3_text = h3 | split: '">' | last | strip_html | strip -%}
+        {%- capture h3_title -%}{% include section-title.html text=h3_text %}{%- endcapture -%}
+        <li><a class="contents__row" href="#{{ h3 | split: '">' | first }}"><span>{{ h3_title }}</span><span class="contents__number">{{ part_number }}.{{ forloop.index }}</span></a></li>
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- capture part_group -%}
+      <div class="contents__group"><a class="contents__part" href="#{{ head_id }}"><small>{{ part_bits[0] }}</small>{{ part_name }}</a>{% if part_rows != "" %}<ol>{{ part_rows }}</ol>{% endif %}</div>
+    {%- endcapture -%}
+    {%- assign toc_parts = toc_parts | append: part_group -%}
+  {%- else -%}
+    {%- capture row -%}<li><a class="contents__row" href="#{{ head_id }}"><span>{{ head_text }}</span></a></li>{%- endcapture -%}
+    {%- if toc_part_count == 0 -%}
+      {%- if toc_intro_first == "" -%}{%- assign toc_intro_first = head_id -%}{%- endif -%}
+      {%- assign toc_intro = toc_intro | append: row -%}
+    {%- else -%}
+      {%- if toc_closing_first == "" -%}{%- assign toc_closing_first = head_id -%}{%- endif -%}
+      {%- assign toc_closing = toc_closing | append: row -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+<details class="contents" open>
+  <summary>{% if include.is_tr %}İçindekiler{% else %}Contents{% endif %}</summary>
+  <nav class="contents__cols" aria-label="{% if include.is_tr %}İçindekiler{% else %}Contents{% endif %}">
+    {%- if toc_intro != "" -%}
+    <div class="contents__group"><a class="contents__part" href="#{{ toc_intro_first }}">{% if include.is_tr %}Giriş{% else %}Introduction{% endif %}</a><ol>{{ toc_intro }}</ol></div>
+    {%- endif -%}
+    {{ toc_parts }}
+    {%- if toc_closing != "" -%}
+    <div class="contents__group"><a class="contents__part" href="#{{ toc_closing_first }}">{% if include.is_tr %}Kapanış{% else %}Closing{% endif %}</a><ol>{{ toc_closing }}</ol></div>
+    {%- endif -%}
+  </nav>
+</details>
