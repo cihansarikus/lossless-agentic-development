@@ -27,7 +27,12 @@ jobs:
         working-directory: site
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        # The repository uses SHA-256 object IDs, which actions/checkout cannot fetch ("couldn't find remote ref");
+        # a plain git clone detects the object format itself.
+        working-directory: .
+        run: |
+          git clone --no-tags --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git log -1 --format='%H %s'
       - name: Set up Ruby
         uses: ruby/setup-ruby@4a9ddd6f338a97768b8006bf671dfbad383215f4
         with:
