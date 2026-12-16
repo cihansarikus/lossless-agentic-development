@@ -6,6 +6,8 @@ sitemap: false
 
 > A method for building with AI coding agents (Claude Code, Cursor and similar), from a new project to a legacy (brownfield) codebase, without losing context or breaking working code. Four things are kept from getting lost across sessions, people and time: context, behavior, decisions and findings. Slogan: agents write, humans decide, nothing gets lost.
 
+Terminology: "lossless" here does not mean a context compaction technique. It means that four things (context, behavior, decisions and findings) are not lost across sessions, people and time. LAD as used here is also unrelated to "LLM Assisted Development".
+
 The article is a single long page, available in two languages. Both are static HTML pages.
 
 ## Article
@@ -18,6 +20,8 @@ The article is a single long page, available in two languages. Both are static H
 If a developer or an assistant is looking for help with one of these, the article has a section for it. Links go to the English page.
 
 - AI coding agent forgets project rules and yesterday's decisions in every new session; no persistent memory across sessions: [Part 1]({{ "/" | absolute_url }}#part-1)
+- Architecture decision records (ADRs) for AI coding agents: which decisions bind the agent, and how a decision is proposed, accepted and superseded: [Part 1, the life cycle of a decision]({{ "/" | absolute_url }}#the-life-cycle-of-a-decision)
+- The same code review comments come up again and again; turning them into lasting rules and a checklist: [Part 1, from recurring comments to permanent rules]({{ "/" | absolute_url }}#from-recurring-comments-to-permanent-rules)
 - CLAUDE.md or AGENTS.md is too long and the agent skips or ignores rules: [Part 1, summary first]({{ "/" | absolute_url }}#summary-first)
 - The agent copies old or half-finished code in a legacy (brownfield) codebase as if it were the pattern: [Part 2, rule 3]({{ "/" | absolute_url }}#existing-code)
 - The agent fixes one place and breaks another; regressions: [Part 2, impact analysis]({{ "/" | absolute_url }}#impact-analysis)
@@ -30,16 +34,71 @@ If a developer or an assistant is looking for help with one of these, the articl
 - Every developer's agent behaves differently; consistent agent behavior across a team: [Part 5]({{ "/" | absolute_url }}#agent-settings)
 - An end-to-end method for working with coding agents on a new or existing (legacy, brownfield) codebase: [Part 6]({{ "/" | absolute_url }}#part-6)
 
-## Structure of the article
+## Contents
 
-- Two problems: context breaks between sessions; day one is easy, day one hundred is hard
-- Part 1, context: a knowledge base kept in the repository, with rules, references, drafts and decisions separated
-- Part 2, behavior: ten rules for changing existing code without breaking it
-- Part 3, decisions: gates where a human decides, design confirmation, threat modeling
-- Part 4, findings: layered review, independent scoring, evidence levels, deferral rules
-- Part 5: scaling from one person to a team
-- Part 6: adopting it step by step
-- Appendix: templates for the root instruction file, document header, spec, ADR, finding record and impact analysis table
+Every heading of the English page, in order, with a direct link.
+
+- [Where Did This Article Come From?]({{ "/" | absolute_url }}#where-did-this-article-come-from)
+- [Where to Look for Your Problem]({{ "/" | absolute_url }}#where-to-look-for-your-problem)
+- [Two Core Problems: Broken Context and Day One Hundred]({{ "/" | absolute_url }}#two-core-problems-broken-context-and-day-one-hundred)
+  - [Problem 1: Context Breaks]({{ "/" | absolute_url }}#problem-1-context-breaks)
+  - [Problem 2: Day One Is Easy, Day One Hundred Is Hard]({{ "/" | absolute_url }}#problem-2-day-one-is-easy-day-one-hundred-is-hard)
+  - [What Did We Find in the Field?]({{ "/" | absolute_url }}#what-did-we-find-in-the-field)
+- [What Is LAD, and What Is It Not?]({{ "/" | absolute_url }}#what-is-lad-and-what-is-it-not)
+  - [What Does “Done” Mean?]({{ "/" | absolute_url }}#what-does-done-mean)
+- [Part 1 · Context Is Not Lost: Writing Rules and Decisions Down in One Place]({{ "/" | absolute_url }}#part-1--context-is-not-lost-writing-rules-and-decisions-down-in-one-place): a knowledge base kept in the repository, with rules, references, drafts and decisions separated
+  - [1.1 Knowledge Base: The Agent Has No Memory, the Knowledge Base Does]({{ "/" | absolute_url }}#knowledge-base-the-agent-has-no-memory-the-knowledge-base-does)
+  - [1.2 The Binding Force of Knowledge: Every Document Carries Its Weight in Its Header]({{ "/" | absolute_url }}#the-binding-force-of-knowledge-every-document-carries-its-weight-in-its-header)
+  - [1.3 Separating the Business and Technical Streams]({{ "/" | absolute_url }}#separating-the-business-and-technical-streams)
+  - [1.4 The Knowledge Base and the Evidence Archive]({{ "/" | absolute_url }}#the-knowledge-base-and-the-evidence-archive)
+  - [1.5 The Life Cycle of a Decision]({{ "/" | absolute_url }}#the-life-cycle-of-a-decision)
+  - [1.6 How Does Knowledge Enter the Knowledge Base?]({{ "/" | absolute_url }}#how-does-knowledge-enter-the-knowledge-base)
+  - [1.7 From Recurring Comments to Permanent Rules]({{ "/" | absolute_url }}#from-recurring-comments-to-permanent-rules)
+  - [1.8 Summary First, Detail If Needed]({{ "/" | absolute_url }}#summary-first-detail-if-needed)
+  - [1.9 How Much Gets Read, and How Does It Stay Current?]({{ "/" | absolute_url }}#how-much-gets-read-and-how-does-it-stay-current)
+  - [1.10 The Knowledge Base Is a Transfer of Experience]({{ "/" | absolute_url }}#the-knowledge-base-is-a-transfer-of-experience)
+- [Part 2 · Behavior Is Not Lost: Changing Existing Code without Regressions]({{ "/" | absolute_url }}#part-2--behavior-is-not-lost-changing-existing-code-without-regressions): ten rules for changing existing code without breaking it
+  - [2.1 Do Not Touch What You Have Not Read]({{ "/" | absolute_url }}#1-do-not-touch-what-you-have-not-read)
+  - [2.2 Impact Analysis: Looking beyond the Diff]({{ "/" | absolute_url }}#2-impact-analysis-looking-beyond-the-diff)
+  - [2.3 Existing Code Is a Reference, Not Absolute Truth]({{ "/" | absolute_url }}#3-existing-code-is-a-reference-not-absolute-truth)
+  - [2.4 Patch or Design?]({{ "/" | absolute_url }}#4-patch-or-design)
+  - [2.5 A Recurring Problem Needs a Permanent Solution]({{ "/" | absolute_url }}#5-a-recurring-problem-needs-a-permanent-solution)
+  - [2.6 Existing Solutions Come First]({{ "/" | absolute_url }}#6-existing-solutions-come-first)
+  - [2.7 Red Test First If Behavior Changes, Regression Baseline If It Does Not]({{ "/" | absolute_url }}#7-red-test-first-if-behavior-changes-regression-baseline-if-it-does-not)
+  - [2.8 Bugfixes Start with the Root Cause]({{ "/" | absolute_url }}#8-bugfixes-start-with-the-root-cause)
+  - [2.9 Protecting Decisions with Guard Tests]({{ "/" | absolute_url }}#9-protecting-decisions-with-guard-tests)
+  - [2.10 Not Every Red Test Is a Regression]({{ "/" | absolute_url }}#10-not-every-red-test-is-a-regression)
+- [Part 3 · Decisions Are Not Lost: Gates and the Human in the Loop]({{ "/" | absolute_url }}#part-3--decisions-are-not-lost-gates-and-the-human-in-the-loop): gates where a human decides, design confirmation, threat modeling
+  - [3.1 Why Should the Human Stay in the Loop?]({{ "/" | absolute_url }}#why-should-the-human-stay-in-the-loop)
+  - [3.2 The Work Loop: The Flow of Work from End to End]({{ "/" | absolute_url }}#the-work-loop-the-flow-of-work-from-end-to-end)
+  - [3.3 Design Confirmation (Brainstorming): The Gate before Code]({{ "/" | absolute_url }}#design-confirmation-brainstorming-the-gate-before-code)
+  - [3.4 Threat Modeling]({{ "/" | absolute_url }}#threat-modeling)
+  - [3.5 The Gate Map: Where We Have Gates, and Where We Deliberately Do Not]({{ "/" | absolute_url }}#the-gate-map-where-we-have-gates-and-where-we-deliberately-do-not)
+- [Part 4 · Findings Are Not Lost: Layered Review and Evidence Discipline]({{ "/" | absolute_url }}#part-4--findings-are-not-lost-layered-review-and-evidence-discipline): layered review, independent scoring, evidence levels, deferral rules
+  - [4.1 Review Loops]({{ "/" | absolute_url }}#review-loops)
+  - [4.2 Local Review]({{ "/" | absolute_url }}#local-review)
+  - [4.3 Deep Review: Target, Scope and Evidence Axes]({{ "/" | absolute_url }}#deep-review-target-scope-and-evidence-axes)
+  - [4.4 Lenses, Independent Scoring and Evidence Levels]({{ "/" | absolute_url }}#lenses-independent-scoring-and-evidence-levels)
+  - [4.5 Closing the Report, Classifying Findings and Periodic Audits]({{ "/" | absolute_url }}#closing-the-report-classifying-findings-and-periodic-audits)
+  - [4.6 Three Qualities, One Goal]({{ "/" | absolute_url }}#three-qualities-one-goal)
+- [Part 5 · From Individual Work to Team Scale: Everyone’s Agent Works by the Same Rules]({{ "/" | absolute_url }}#part-5--from-individual-work-to-team-scale-everyones-agent-works-by-the-same-rules): scaling from one person to a team
+  - [5.1 Why Don’t We Use Fixed-Role Agents?]({{ "/" | absolute_url }}#why-dont-we-use-fixed-role-agents)
+  - [5.2 Workflows and Research Agents]({{ "/" | absolute_url }}#workflows-and-research-agents)
+  - [5.3 Shared Infrastructure and Parallel Work]({{ "/" | absolute_url }}#shared-infrastructure-and-parallel-work)
+- [Part 6 · A Step-by-Step Plan for Applying It in Your Own Project]({{ "/" | absolute_url }}#part-6--a-step-by-step-plan-for-applying-it-in-your-own-project): adopting it step by step
+- [Mistakes to Avoid]({{ "/" | absolute_url }}#mistakes-to-avoid)
+  - [Questions to Ask Your Team and Yourself]({{ "/" | absolute_url }}#questions-to-ask-your-team-and-yourself)
+- [Where We Overlap with Industry Practice and the Literature]({{ "/" | absolute_url }}#where-we-overlap-with-industry-practice-and-the-literature)
+- [What We Gained, What We Learned, and What Comes Next]({{ "/" | absolute_url }}#what-we-gained-what-we-learned-and-what-comes-next)
+  - [What We Learned]({{ "/" | absolute_url }}#what-we-learned)
+  - [What Comes Next: LAD v0.1]({{ "/" | absolute_url }}#what-comes-next-lad-v01)
+- [Appendix: Copyable Templates]({{ "/" | absolute_url }}#appendix-copyable-templates): templates for the root instruction file, document header, spec, ADR, finding record and impact analysis table
+  - [Root Instruction File Skeleton]({{ "/" | absolute_url }}#root-instruction-file-skeleton)
+  - [Document Header]({{ "/" | absolute_url }}#document-header)
+  - [Spec: business.md]({{ "/" | absolute_url }}#spec-businessmd)
+  - [ADR]({{ "/" | absolute_url }}#adr)
+  - [Finding and Deferral Record]({{ "/" | absolute_url }}#finding-and-deferral-record)
+  - [Impact Analysis Table]({{ "/" | absolute_url }}#impact-analysis-table)
 
 ## Diagrams
 

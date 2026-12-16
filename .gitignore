@@ -4,6 +4,7 @@
 !/.gitignore
 !/.github/
 !/README.md
+!/CITATION.cff
 !/site/
 
 # Build output and caches

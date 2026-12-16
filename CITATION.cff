@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you refer to this article, please cite it as below."
+title: "Lossless Agentic Development (LAD)"
+abstract: >-
+  An approach for building with AI coding agents, from a new project to a legacy (brownfield) codebase, without
+  losing context or breaking working code. It keeps four things from getting lost across sessions, people and time:
+  context, behavior, decisions and findings.
+authors:
+  - family-names: "Sarıkuş"
+    given-names: "Cihan"
+date-released: 2026-12-14
+url: "https://cihansarikus.github.io/lossless-agentic-development/"
+repository-code: "https://github.com/cihansarikus/lossless-agentic-development"
+keywords:
+  - AI coding agents
+  - agentic development
+  - architecture decision records
+  - code review
+  - human in the loop
+  - legacy code
+preferred-citation:
+  type: generic
+  title: "Lossless Agentic Development (LAD): Building with AI Coding Agents from Day One to Day One Hundred, without Losing Context or Breaking Working Code"
+  authors:
+    - family-names: "Sarıkuş"
+      given-names: "Cihan"
+  year: 2026
+  url: "https://cihansarikus.github.io/lossless-agentic-development/"
+  languages:
+    - en
+    - tr
