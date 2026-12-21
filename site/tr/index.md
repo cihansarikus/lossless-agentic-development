@@ -4,7 +4,7 @@ date: 2026-12-14
 title: "AI Kodlama Ajanlarıyla Bağlamı Kaybetmeden Geliştirme (LAD)"
 description: "AI kodlama ajanınız kuralları unutuyor, eski kodu çoğaltıyor ya da geçmeyen testlere geçti mi diyor? Bağlamı kaybetmeden ve kodu bozmadan geliştirme yöntemi."
 image:
-  path: /assets/share-card-tr.png
+  path: /assets/share-card-tr-v2.png
   width: 1200
   height: 630
   alt: "Lossless Agentic Development (LAD): Ajan yazar, insan karar verir, hiçbir şey kaybolmaz."

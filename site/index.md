@@ -4,7 +4,7 @@ date: 2026-12-14
 title: "Building with AI Coding Agents without Losing Context (LAD)"
 description: "Your AI coding agent forgets your rules, copies legacy code or says tests pass when they do not? A method for building with agents without losing context."
 image:
-  path: /assets/share-card-en.png
+  path: /assets/share-card-en-v2.png
   width: 1200
   height: 630
   alt: "Lossless Agentic Development (LAD): agents write, humans decide, nothing gets lost"
