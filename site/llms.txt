@@ -6,7 +6,7 @@ sitemap: false
 
 > A method for building with AI coding agents (Claude Code, Cursor and similar), from a new project to a legacy (brownfield) codebase, without losing context or breaking working code. Four things are kept from getting lost across sessions, people and time: context, behavior, decisions and findings. Slogan: agents write, humans decide, nothing gets lost.
 
-Terminology: "lossless" here does not mean a context compaction technique. It means that four things (context, behavior, decisions and findings) are not lost across sessions, people and time. LAD as used here is also unrelated to "LLM Assisted Development".
+Terminology: "lossless" here does not mean a context compaction technique. It means that four things (context, behavior, decisions and findings) are not lost across sessions, people and time. LAD as used here is also unrelated to "LLM Assisted Development". It is also a different thing from [LCM (Lossless Context Management)](https://arxiv.org/abs/2605.04050), a memory architecture for LLM agents that keeps the original messages and works on a compacted context. LAD is a development process: how rules, decisions, reviews and findings are kept and checked while developers and agents change a codebase.
 
 The article is a single long page, available in two languages. Both are static HTML pages.
 
