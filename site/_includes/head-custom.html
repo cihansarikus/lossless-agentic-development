@@ -15,6 +15,15 @@ Renders nothing when the list is absent. Questions and answers mirror the page's
 Language versions: EN (/) and TR (/tr/) are the same article in two languages. hreflang tells search engines so;
 x-default sends readers with no matching language to English. Rendered on these two pages only.
 {%- endcomment -%}
+{%- comment -%}
+Site name for search results: WebSite structured data on the home page only (Google reads the site name from the
+home page of the domain). alternateName gives the short form.
+{%- endcomment -%}
+{%- if page.url == "/" %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Lossless Agentic Development","alternateName":"LAD","url":{{ "/" | absolute_url | jsonify }},"inLanguage":"en"}
+</script>
+{%- endif %}
 {%- if page.url == "/" or page.url == "/tr/" %}
 <link rel="alternate" hreflang="en" href="{{ "/" | absolute_url }}">
 <link rel="alternate" hreflang="tr" href="{{ "/tr/" | absolute_url }}">
