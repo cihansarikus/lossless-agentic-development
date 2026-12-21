@@ -9,7 +9,7 @@ authors:
   - family-names: "Sarıkuş"
     given-names: "Cihan"
 date-released: 2026-12-14
-url: "https://cihansarikus.github.io/lossless-agentic-development/"
+url: "https://losslessagentic.dev/"
 repository-code: "https://github.com/cihansarikus/lossless-agentic-development"
 keywords:
   - AI coding agents
@@ -25,7 +25,7 @@ preferred-citation:
     - family-names: "Sarıkuş"
       given-names: "Cihan"
   year: 2026
-  url: "https://cihansarikus.github.io/lossless-agentic-development/"
+  url: "https://losslessagentic.dev/"
   languages:
     - en
     - tr

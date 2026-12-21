@@ -45,10 +45,14 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Build with Jekyll
         # url and baseurl are the site's address on GitHub Pages: canonical links, sitemap and asset paths use them
+        # The site is always served over HTTPS (.dev domains require it), even before "Enforce HTTPS" is ticked
         run: |
-          printf 'url: "%s"\n' "${{ steps.pages.outputs.origin }}" > _config.pages.yml
-          bundle exec jekyll build --config _config.yml,_config.pages.yml --baseurl "${{ steps.pages.outputs.base_path }}"
+          origin="${PAGES_ORIGIN/#http:/https:}"
+          printf 'url: "%s"\n' "$origin" > _config.pages.yml
+          bundle exec jekyll build --config _config.yml,_config.pages.yml --baseurl "$PAGES_BASE_PATH"
         env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           JEKYLL_ENV: production
           JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # read by jekyll-github-metadata (a dependency of the theme)
       - name: Upload site

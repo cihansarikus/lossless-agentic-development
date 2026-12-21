@@ -6,8 +6,8 @@ An approach for building with AI coding agents, from a new project to a legacy (
 context or breaking working code. It keeps four things from getting lost across sessions, people and time: context,
 behavior, decisions and findings.
 
-**Read the article:** [English](https://cihansarikus.github.io/lossless-agentic-development/) ·
-[Türkçe](https://cihansarikus.github.io/lossless-agentic-development/tr/)
+**Read the article:** [English](https://losslessagentic.dev/) ·
+[Türkçe](https://losslessagentic.dev/tr/)
 
 ## Contents
 
@@ -28,8 +28,8 @@ AI kodlama ajanlarıyla yeni başlayan ya da mevcut (legacy, brownfield) bir kod
 kodu bozmadan geliştirmek için bir yaklaşım. Dört unsurun (bağlam, davranış, karar ve bulgu) oturumlar, kişiler ve
 zaman boyunca kaybolmamasını sağlar.
 
-**Makaleyi oku:** [Türkçe](https://cihansarikus.github.io/lossless-agentic-development/tr/) ·
-[English](https://cihansarikus.github.io/lossless-agentic-development/)
+**Makaleyi oku:** [Türkçe](https://losslessagentic.dev/tr/) ·
+[English](https://losslessagentic.dev/)
 
 1. Bağlam Kaybolmaz: Kuralları ve Kararları Tek Bir Yere Yazmak
 2. Davranış Kaybolmaz: Mevcut Kodu Bozmadan Değiştirmek
