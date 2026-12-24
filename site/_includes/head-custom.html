@@ -24,6 +24,17 @@ home page of the domain). alternateName gives the short form.
 {"@context":"https://schema.org","@type":"WebSite","name":"Lossless Agentic Development","alternateName":"LAD","url":{{ "/" | absolute_url | jsonify }},"inLanguage":"en"}
 </script>
 {%- endif %}
+{%- comment -%}
+The method as a defined term (with its short and Turkish names) and the author with public profiles, so search engines
+and AI tools tie the name to its definition and to a person. Both article pages.
+{%- endcomment -%}
+{%- if page.url == "/" or page.url == "/tr/" %}
+{%- assign repo_parts = site.source_repo | split: "/" %}
+<script type="application/ld+json">
+[{"@context":"https://schema.org","@type":"DefinedTerm","name":"Lossless Agentic Development","alternateName":["LAD","Kayıpsız Ajanlı Geliştirme"],"description":{% if page.lang == "tr" %}"Yapay zekâ kodlama ajanlarıyla bağlamı, davranışı, kararları ve bulguları kaybetmeden yazılım geliştirmek için ajan tabanlı bir metodoloji."{% else %}"An agentic software development methodology for building with AI coding agents without losing context, behavior, decisions or findings."{% endif %},"url":{{ page.url | absolute_url | jsonify }},"inLanguage":{{ page.lang | jsonify }}},
+{"@context":"https://schema.org","@type":"Person","name":{{ site.author | jsonify }},"url":{{ site.about_box.linkedin | jsonify }},"sameAs":[{{ site.about_box.linkedin | jsonify }},{{ "https://github.com/" | append: repo_parts[3] | jsonify }}]}]
+</script>
+{%- endif %}
 {%- if page.url == "/" or page.url == "/tr/" %}
 <link rel="alternate" hreflang="en" href="{{ "/" | absolute_url }}">
 <link rel="alternate" hreflang="tr" href="{{ "/tr/" | absolute_url }}">

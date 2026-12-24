@@ -4,7 +4,7 @@ sitemap: false
 ---
 # Lossless Agentic Development (LAD)
 
-> A method for building with AI coding agents (Claude Code, Cursor and similar), from a new project to a legacy (brownfield) codebase, without losing context or breaking working code. Four things are kept from getting lost across sessions, people and time: context, behavior, decisions and findings. Slogan: agents write, humans decide, nothing gets lost.
+> An agentic software development methodology for building with AI coding agents (Claude Code, Cursor and similar), from a new project to a legacy (brownfield) codebase, without losing context or breaking working code. Four things are kept from getting lost across sessions, people and time: context, behavior, decisions and findings. Slogan: agents write, humans decide, nothing gets lost.
 
 Terminology: "lossless" here does not mean a context compaction technique. It means that four things (context, behavior, decisions and findings) are not lost across sessions, people and time. LAD as used here is also unrelated to "LLM Assisted Development". It is also a different thing from [LCM (Lossless Context Management)](https://arxiv.org/abs/2605.04050), a memory architecture for LLM agents that keeps the original messages and works on a compacted context. LAD is a development process: how rules, decisions, reviews and findings are kept and checked while developers and agents change a codebase.
 
@@ -30,6 +30,8 @@ If a developer or an assistant is looking for help with one of these, the articl
 - The agent builds exactly what was asked, but it was the wrong thing; requirements were not confirmed: [Part 3, design confirmation]({{ "/" | absolute_url }}#design-confirmation)
 - The agent says "done" or "tests pass" and it is not true; verifying completion claims: [Part 3]({{ "/" | absolute_url }}#flow) and [Part 4]({{ "/" | absolute_url }}#evidence-level)
 - Human-in-the-loop checkpoints: approval on every step is slow, and without it mistakes slip through: [Part 3, the gate map]({{ "/" | absolute_url }}#gate-map)
+- Multi-lens code review: each review agent (lens) looks at a single topic, such as security, correctness or business, and the change decides which lenses run: [Part 4, lenses]({{ "/" | absolute_url }}#lenses-independent-scoring-and-evidence-levels)
+- Security review and threat modeling for changes written by coding agents: [Part 3, threat modeling]({{ "/" | absolute_url }}#threat-modeling)
 - AI code review produces too many false positives: [Part 4, independent scoring]({{ "/" | absolute_url }}#independent-scoring)
 - Every developer's agent behaves differently; consistent agent behavior across a team: [Part 5]({{ "/" | absolute_url }}#agent-settings)
 - An end-to-end method for working with coding agents on a new or existing (legacy, brownfield) codebase: [Part 6]({{ "/" | absolute_url }}#part-6)
@@ -74,7 +76,7 @@ Every heading of the English page, in order, with a direct link.
   - [3.3 Design Confirmation (Brainstorming): The Gate before Code]({{ "/" | absolute_url }}#design-confirmation-brainstorming-the-gate-before-code)
   - [3.4 Threat Modeling]({{ "/" | absolute_url }}#threat-modeling)
   - [3.5 The Gate Map: Where We Have Gates, and Where We Deliberately Do Not]({{ "/" | absolute_url }}#the-gate-map-where-we-have-gates-and-where-we-deliberately-do-not)
-- [Part 4 · Findings Are Not Lost: Layered Review and Evidence Discipline]({{ "/" | absolute_url }}#part-4--findings-are-not-lost-layered-review-and-evidence-discipline): layered review, independent scoring, evidence levels, deferral rules
+- [Part 4 · Findings Are Not Lost: Layered Code Review and Evidence Discipline]({{ "/" | absolute_url }}#part-4--findings-are-not-lost-layered-code-review-and-evidence-discipline): layered code review with multiple lenses, independent scoring, evidence levels, deferral rules
   - [4.1 Review Loops]({{ "/" | absolute_url }}#review-loops)
   - [4.2 Local Review]({{ "/" | absolute_url }}#local-review)
   - [4.3 Deep Review: Target, Scope and Evidence Axes]({{ "/" | absolute_url }}#deep-review-target-scope-and-evidence-axes)

@@ -2,7 +2,7 @@
 layout: default
 date: 2026-12-14
 title: "AI Kodlama Ajanlarıyla Bağlamı Kaybetmeden Geliştirme (LAD)"
-description: "AI kodlama ajanınız kuralları unutuyor, eski kodu çoğaltıyor ya da geçmeyen testlere geçti mi diyor? Bağlamı kaybetmeden ve kodu bozmadan geliştirme yöntemi."
+description: "AI kodlama ajanınız kuralları unutuyor, eski kodu çoğaltıyor, geçmeyen teste geçti mi diyor? Bağlamı kaybetmeyen ajan tabanlı yazılım geliştirme metodolojisi."
 image:
   path: /assets/share-card-tr-v3.png
   width: 1200
@@ -56,7 +56,7 @@ Bunu kendi kod incelemesi (review) süreçlerimizde gördük. Aynı uyarıyı ka
 
 Ajanlar kodu zaten yazabiliyordu. Eksik olan, dün aldığımız kararların bugünkü oturuma taşınmasıydı. Bu yazıda, karar ve bağlam kaybını önlemek için kurduğumuz mühendislik düzenini ve bu yapıyı kendi projelerinize nasıl uyarlayabileceğinizi anlatıyorum.
 
-Küçük bir terminoloji notu. Buradaki **"lossless" (kayıpsız)** kavramı bir bağlam sıkıştırma (context compaction) tekniğini değil, oturumlar, kişiler ve zaman boyunca dört unsurun (bağlam, davranış, karar ve bulgu) yitirilmemesini ifade eder. LAD kısaltması başka bir yazıda "LLM Assisted Development" anlamında da kullanılmıştır, bu yazının o kavramla bir ilgisi bulunmuyor.
+Küçük bir terminoloji notu. Buradaki **"lossless" (kayıpsız)** kavramı bir bağlam sıkıştırma (context compaction) tekniğini değil, oturumlar, kişiler ve zaman boyunca dört unsurun (bağlam, davranış, karar ve bulgu) yitirilmemesini ifade eder. Yöntemin Türkçe adı da bu anlamda Kayıpsız Ajanlı Geliştirme'dir. LAD kısaltması başka bir yazıda "LLM Assisted Development" anlamında da kullanılmıştır, bu yazının o kavramla bir ilgisi bulunmuyor.
 
 **Kısaca**
 
@@ -598,11 +598,11 @@ Riski de açıktır. Kapılar çoğalırsa insan okumadan onaylar. Bu yüzden ka
 
 <a id="part-4"></a>
 
-## Kısım 4 · Bulgu Kaybolmaz: Katmanlı Review ve Kanıt Disiplini
+## Kısım 4 · Bulgu Kaybolmaz: Katmanlı Kod İncelemesi (Review) ve Kanıt Disiplini
 
 Kod üzerinde çalışırken halüsinasyon belirli biçimlerde ortaya çıkar. Ajan okumadığı kodu tahmin eder, çalıştırmadığı testi geçti diye yazar, olmayan bir kaynağı varmış gibi aktarır. Bunu tamamen ortadan kaldıran bir süreç yok. Bu yazıdaki kurallar halüsinasyonun nedenlerini azaltır, çünkü ajan tahmin etmek yerine okur. Kalanını da kanıt seviyesi, bağımsız puanlama ve kaynağından doğrulamayla koda girmeden yakalar.
 
-Kod incelemesini (review) tek seferlik bir onay adımı olarak görmüyoruz. Bir değişiklik, yazıldığı andan ana dala dahil edilmesine (merge) ve hatta sonrasına kadar farklı katmanlardan geçer. Her katman, bir öncekinin gözden kaçırabileceği bir şeyi yakalamak üzere tasarlanmıştır.
+Kod incelemesini (review) tek seferlik bir onay adımı olarak görmüyoruz. Bir değişiklik, yazıldığı andan ana dala dahil edilmesine (merge) ve hatta sonrasına kadar farklı katmanlardan geçer. Her katman, bir öncekinin gözden kaçırabileceği bir şeyi yakalamak üzere tasarlanmıştır. Derin review katmanı, her biri tek bir konuya bakan lenslerden oluşan çok lensli (multi-lens) bir review'dur. Güvenlik review'u da bu lenslerden biridir.
 
 | Katman | Ne Zaman Çalışır? | Neyi Yakalar? |
 | --- | --- | --- |

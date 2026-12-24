@@ -14,7 +14,7 @@ behavior, decisions and findings.
 1. Context Is Not Lost: Writing Rules and Decisions Down in One Place
 2. Behavior Is Not Lost: Changing Existing Code without Regressions
 3. Decisions Are Not Lost: Gates and the Human in the Loop
-4. Findings Are Not Lost: Layered Review and Evidence Discipline
+4. Findings Are Not Lost: Layered Code Review and Evidence Discipline
 5. From Individual Work to Team Scale: Everyone's Agent Works by the Same Rules
 6. A Step-by-Step Plan for Applying It in Your Own Project
 
@@ -34,7 +34,7 @@ zaman boyunca kaybolmamasını sağlar.
 1. Bağlam Kaybolmaz: Kuralları ve Kararları Tek Bir Yere Yazmak
 2. Davranış Kaybolmaz: Mevcut Kodu Bozmadan Değiştirmek
 3. Karar Kaybolmaz: Kontrol Kapıları ve İnsan Faktörü (Human-in-the-Loop)
-4. Bulgu Kaybolmaz: Katmanlı Review ve Kanıt Disiplini
+4. Bulgu Kaybolmaz: Katmanlı Kod İncelemesi (Review) ve Kanıt Disiplini
 5. Bireysel Çalışmadan Ekip Ölçeğine: Herkesin Ajanı Aynı Kurallarla Çalışsın
 6. Kendi Projenizde Adım Adım Uygulama Planı
 

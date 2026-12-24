@@ -2,7 +2,7 @@
 layout: default
 date: 2026-12-14
 title: "Building with AI Coding Agents without Losing Context (LAD)"
-description: "Your AI coding agent forgets your rules, copies legacy code or says tests pass when they do not? A method for building with agents without losing context."
+description: "Your AI coding agent forgets your rules, copies legacy code or says tests pass when they do not? An agentic software development methodology that keeps context."
 image:
   path: /assets/share-card-en-v3.png
   width: 1200
@@ -598,11 +598,11 @@ The risk is clear too. If gates multiply, the human approves without reading. Th
 
 <a id="part-4"></a>
 
-## Part 4 · Findings Are Not Lost: Layered Review and Evidence Discipline
+## Part 4 · Findings Are Not Lost: Layered Code Review and Evidence Discipline
 
 Hallucination takes specific forms when an agent works on code. The agent guesses at code it has not read, reports a test as passing without running it, or cites a source that does not exist. No process removes this entirely. The rules in this article reduce the causes of hallucination, because the agent reads instead of guessing. They catch what remains before it reaches the code, with evidence levels, independent scoring and verification at the source.
 
-We do not treat review as a one-time approval step. A change passes through several layers from the moment it is written until it is merged, and beyond. Each layer is designed to catch something the previous one may miss.
+We do not treat review as a one-time approval step. A change passes through several layers from the moment it is written until it is merged, and beyond. Each layer is designed to catch something the previous one may miss. The deep review layer is a multi-lens review, made of lenses that each look at a single topic. Security review is one of those lenses.
 
 | Layer | When Does It Run? | What Does It Catch? |
 | --- | --- | --- |
